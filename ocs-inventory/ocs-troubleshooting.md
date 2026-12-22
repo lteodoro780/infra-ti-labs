@@ -1,49 +1,27 @@
-# OCS Inventory — troubleshooting
+# OCS Inventory — HTTP 500 no envio de inventário
 
-## Arquivos comuns
+**Sintoma** — o agente envia o inventário, mas a requisição recebe HTTP 500. O status sozinho não revela a causa. Use um único agente de laboratório e anote a hora do envio.
 
-```text
-/etc/apache2/conf-enabled/z-ocsinventory-server.conf
-/var/log/apache2/error.log
-```
+## Hipóteses e evidências
 
-## Variáveis importantes
-
-```text
-OCS_DB_HOST
-OCS_DB_PORT
-OCS_DB_NAME
-OCS_DB_USER
-OCS_DB_PWD
-```
-
-## Verificar banco
-
-```bash
-mysql -u root -p
-SHOW DATABASES;
-SELECT User, Host FROM mysql.user;
-```
-
-## Verificar Apache
+Em Debian com Apache, confira a configuração e correlacione o horário do envio com o log local. Os caminhos variam por instalação.
 
 ```bash
 sudo apachectl configtest
-sudo systemctl restart apache2
-sudo tail -f /var/log/apache2/error.log
+sudo apache2ctl -M | grep -i perl
+sudo tail -n 80 /var/log/apache2/error.log
 ```
 
-## HTTP 500
+| Evidência | Correção a avaliar |
+| --- | --- |
+| Erro de sintaxe ou diretiva duplicada | Reveja a configuração habilitada do OCS e restaure a última versão válida antes de recarregar o Apache. |
+| Log indica módulo Perl ausente | Confira a dependência indicada e a versão exigida pelo OCS. |
+| Log indica falha de conexão com o banco | Confira host, porta e base. Para acesso negado, revise as permissões da conta do serviço com o administrador. |
 
-Possíveis causas:
+## Validação
 
-- credencial errada do banco;
-- módulo Perl faltando;
-- configuração duplicada;
-- permissão incorreta;
-- banco ausente;
-- usuário sem permissão.
+Após corrigir a causa confirmada, repita o teste de configuração. Reenvie o inventário da mesma máquina e confira o horário da última atualização no console e a ausência de novo erro no log. Uma página inicial acessível, sozinha, não comprova a ingestão.
 
-## Cuidados
+Guarde apenas resultados sanitizados. Configurações, logs e dumps podem expor dados de máquinas e credenciais.
 
-Não publique senha do banco, dump SQL, logs completos ou nomes reais.
+[Referência do apachectl](https://httpd.apache.org/docs/2.4/programs/apachectl.html) · [Agente OCS](agente-ocs.md)
