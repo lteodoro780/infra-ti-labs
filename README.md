@@ -1,10 +1,24 @@
 # Infra TI Labs
 
-[#infra-ti-labs](#infra-ti-labs)
+Laboratórios e procedimentos de suporte em Linux, Windows Server, redes, monitoramento e gestão de serviços de TI.
 
-Laboratórios práticos e documentação sanitizada sobre infraestrutura de TI: Linux, Windows Server, redes, monitoramento, ITSM e IA local aplicada a suporte técnico.
+## Três incidentes para investigar
 
-Cada pasta representa uma área testada de verdade — não são tutoriais copiados, são anotações de configurações que rodei e documentei.
+- [GLPI e LDAP 52e](glpi/ldap-troubleshooting.md) — diferencie a conta de serviço do usuário que tenta entrar.
+- [OCS Inventory e HTTP 500](ocs-inventory/ocs-troubleshooting.md) — acompanhe o envio do agente até o registro no console.
+- [Docker e acesso ao socket](linux/docker-permission-denied.md) — confira o destino e as permissões antes de alterar grupos.
+
+## Verificações automáticas
+
+O [GitHub Actions](.github/workflows/markdown-check.yml) valida caminhos locais de links e imagens Markdown, analisa Bash com ShellCheck e verifica PowerShell com PSScriptAnalyzer. A análise é estática. Links externos e âncoras estão fora do teste.
+
+Para reproduzir a verificação de links em um ambiente virtual, na raiz do projeto, execute os comandos abaixo.
+
+```sh
+python -m pip install markdown-it-py==4.4.0
+python -m unittest discover -s tests -v
+python tests/check_links.py
+```
 
 ## Conteúdo por área
 

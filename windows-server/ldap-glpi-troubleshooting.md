@@ -1,4 +1,4 @@
-﻿# GLPI com LDAP/Active Directory — Troubleshooting
+# GLPI com LDAP/Active Directory — Troubleshooting
 
 Erro comum no GLPI:
 
@@ -30,8 +30,10 @@ nc -vz ad.example.local 636
 
 ## Testar bind com ldapsearch
 
+Use uma conta autorizada de laboratório, com a CA do diretório configurada. Interrompa em caso de erro de certificado. [Separe as etapas de conexão, busca e login](../glpi/ldap-troubleshooting.md).
+
 ```bash
-ldapsearch -x -H ldap://ad.example.local -D "usuario@example.local" -W -b "DC=example,DC=local"
+ldapsearch -x -H ldaps://ad.example.local -D "usuario@example.local" -W -b "DC=example,DC=local"
 ```
 
 ## Logs do GLPI

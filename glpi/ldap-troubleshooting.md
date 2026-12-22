@@ -1,33 +1,20 @@
-﻿# GLPI LDAP Troubleshooting
+# GLPI e Active Directory — erro LDAP 52e
 
-## Erro `data 52e`
+**Sintoma registrado** — o GLPI retornou `AcceptSecurityContext error, data 52e`. O código sugere credenciais inválidas. A mensagem isolada não identifica qual conta falhou. O roteiro abaixo separa as hipóteses para um laboratório.
 
-```text
-AcceptSecurityContext error, data 52e
-```
+## Em qual etapa ocorre a falha?
 
-Geralmente indica credenciais inválidas no bind LDAP/Active Directory.
+| Evidência | Hipótese | Próxima verificação |
+| --- | --- | --- |
+| A conexão nem chega à autenticação | DNS, conectividade ou certificado | Confirme o nome do servidor, a porta configurada e a cadeia de confiança TLS. |
+| O teste de conexão do diretório retorna 52e | Credencial da conta de serviço | Confira o identificador configurado e o estado da conta com o responsável pelo AD. |
+| A conexão passa, mas a busca não localiza o usuário | Escopo ou filtro incorreto | Confira Base DN, unidade organizacional, filtro e campo de login com uma conta de teste. |
+| A busca encontra a conta e só o login falha | Conta do usuário ou diretório selecionado | Confira no log o horário e a etapa. Se a autenticação passou, revise a entidade e o perfil no GLPI. |
 
-## Checklist
+## Correção e aceite
 
-- Usuário de bind está correto?
-- Senha está correta?
-- Base DN e filtro de login estão corretos?
-- Conta está bloqueada ou expirada?
-- Porta 389 ou 636 responde?
-- Certificado válido, se estiver usando LDAPS?
+1. Registre o estado anterior sem copiar senhas. Corrija apenas o campo cuja divergência foi confirmada. Evite tentativas repetidas que possam bloquear a conta.
+2. Repita o teste de conexão e a busca. Faça login em uma nova sessão com a conta de laboratório e confira se ela vê apenas a entidade e as funções esperadas.
+3. Se o problema persistir, restaure a configuração válida anterior. Documente etapa, horário, resultado e código sanitizado, sem dados do domínio.
 
-## Logs
-
-```bash
-cd /var/www/html/glpi/files/_log
-tail -f php-errors.log
-```
-
-## Dica
-
-Quando o teste de conexão funciona mas o login não, o problema normalmente está em:
-- filtro de login;
-- atributo usado para autenticação;
-- grupos/perfis configurados no GLPI;
-- conta fora da OU esperada.
+[Diretórios LDAP no GLPI](https://help.glpi-project.org/documentation/modules/configuration/authentication/ldap) · [Verificações no servidor](../windows-server/ldap-glpi-troubleshooting.md)
